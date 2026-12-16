@@ -1,0 +1,199 @@
+
+.submit-page {
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+
+.submit-navbar {
+  height: 72px;
+  padding: 0 6%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.submit-navbar h2 {
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 24px;
+}
+
+.submit-navbar button {
+  border: none;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-content {
+  max-width: 720px;
+  margin: 55px auto;
+  padding: 0 20px;
+}
+
+.submit-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.submit-tag {
+  display: inline-block;
+  color: #2563eb;
+  background: #dbeafe;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+}
+
+.submit-heading h1 {
+  font-size: 34px;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.submit-heading p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.submit-card {
+  background: white;
+  padding: 35px;
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+}
+
+.submit-card-heading {
+  margin-bottom: 25px;
+}
+
+.submit-card-heading h2 {
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+.submit-card-heading p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.submit-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.submit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.submit-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.submit-field input,
+.submit-field textarea,
+.submit-field select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+  color: #1e293b;
+  background: white;
+}
+
+.submit-field textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.submit-field input:focus,
+.submit-field textarea:focus,
+.submit-field select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.submit-field small {
+  color: #94a3b8;
+  text-align: right;
+  font-size: 12px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.submit-button:hover {
+  background: #1d4ed8;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submit-alert {
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.submit-alert.error {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.submit-alert.success {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.submit-footer {
+  text-align: center;
+  color: #94a3b8;
+  margin-top: 25px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .submit-content {
+    margin: 35px auto;
+  }
+
+  .submit-heading h1 {
+    font-size: 27px;
+  }
+
+  .submit-card {
+    padding: 24px 18px;
+  }
+
+  .submit-navbar {
+    padding: 0 18px;
+  }
+}
