@@ -8,6 +8,7 @@ import {
 import "./MyFeedback.css";
 
 const EDIT_TIME_LIMIT = 15 * 60 * 1000;
+const CLOCK_SKEW_TOLERANCE = 5 * 60 * 1000;
 
 function MyFeedback() {
   const [feedbackList, setFeedbackList] = useState([]);
@@ -59,6 +60,7 @@ function MyFeedback() {
     loadFeedback();
   }, []);
 
+  // Check whether feedback can still be edited
   const canEdit = (createdAt) => {
     if (!createdAt) return false;
 
@@ -68,7 +70,10 @@ function MyFeedback() {
 
     const elapsed = Date.now() - createdTime;
 
-    return elapsed >= 0 && elapsed < EDIT_TIME_LIMIT;
+    return (
+      elapsed >= -CLOCK_SKEW_TOLERANCE &&
+      elapsed < EDIT_TIME_LIMIT
+    );
   };
 
   const startEditing = (feedback) => {
@@ -99,9 +104,11 @@ function MyFeedback() {
       return;
     }
 
-    if (!Number.isInteger(Number(rating)) ||
-        Number(rating) < 1 ||
-        Number(rating) > 5) {
+    if (
+      !Number.isInteger(Number(rating)) ||
+      Number(rating) < 1 ||
+      Number(rating) > 5
+    ) {
       setError("Rating must be between 1 and 5.");
       return;
     }
@@ -136,7 +143,10 @@ function MyFeedback() {
       await loadFeedback();
 
     } catch (err) {
-      console.error("Feedback update error:", err.response?.data || err);
+      console.error(
+        "Feedback update error:",
+        err.response?.data || err
+      );
 
       setError(
         err.response?.data?.message ||
@@ -222,7 +232,9 @@ function MyFeedback() {
             <h2>No feedback yet</h2>
             <p>Your submitted feedback will appear here.</p>
 
-            <button onClick={() => navigate("/submit-feedback")}>
+            <button
+              onClick={() => navigate("/submit-feedback")}
+            >
               Submit Your First Feedback
             </button>
           </section>
@@ -234,7 +246,10 @@ function MyFeedback() {
               const editable = canEdit(feedback.createdAt);
 
               return (
-                <article className="my-feedback-card" key={id}>
+                <article
+                  className="my-feedback-card"
+                  key={id}
+                >
                   {isEditing ? (
                     <form
                       onSubmit={handleUpdate}
@@ -276,16 +291,25 @@ function MyFeedback() {
                           }
                         >
                           {[5, 4, 3, 2, 1].map((value) => (
-                            <option key={value} value={value}>
-                              {value} Star{value > 1 ? "s" : ""}
+                            <option
+                              key={value}
+                              value={value}
+                            >
+                              {value} Star
+                              {value > 1 ? "s" : ""}
                             </option>
                           ))}
                         </select>
                       </div>
 
                       <div className="edit-actions">
-                        <button type="submit" disabled={saving}>
-                          {saving ? "Saving..." : "Save Changes"}
+                        <button
+                          type="submit"
+                          disabled={saving}
+                        >
+                          {saving
+                            ? "Saving..."
+                            : "Save Changes"}
                         </button>
 
                         <button
