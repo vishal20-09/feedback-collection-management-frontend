@@ -15,22 +15,32 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setLoading(true);
 
     try {
-      const data = await loginUser({ email, password });
+      const data = await loginUser({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
+      // Store authentication data in React Context
       login(data);
 
+      // Navigate according to user role
       if (data.role === "ADMIN") {
-        navigate("/admin-dashboard");
+        navigate("/admin-dashboard", { replace: true });
+      } else if (data.role === "USER") {
+        navigate("/dashboard", { replace: true });
       } else {
-        navigate("/dashboard");
+        throw new Error("Invalid user role");
       }
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
+        err.message ||
         "Login failed. Please check your email and password."
       );
     } finally {
@@ -42,7 +52,6 @@ function Login() {
     <div className="auth-container">
       <div className="auth-card">
         <h1>FeedbackHub</h1>
-
         <h2>Welcome Back</h2>
 
         <form onSubmit={handleSubmit}>
@@ -68,7 +77,7 @@ function Login() {
         </form>
 
         {error && (
-          <p style={{ color: "red" }}>
+          <p style={{ color: "red" }} role="alert">
             {error}
           </p>
         )}

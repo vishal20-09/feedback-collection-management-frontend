@@ -1,6 +1,13 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
 import { useAuth } from "./auth/AuthContext";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -12,48 +19,42 @@ import MyFeedback from "./pages/MyFeedback";
 function AppRoutes() {
   const { isAuthenticated, user } = useAuth();
 
-  const isAdmin = user?.role === "ADMIN";
-  const isUser = user?.role === "USER";
-
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" />} />
-
+      {/* Public routes */}
       <Route
         path="/login"
         element={
           isAuthenticated
-            ? <Navigate to={isAdmin ? "/admin-dashboard" : "/dashboard"} />
+            ? <Navigate to={user?.role === "ADMIN" ? "/admin-dashboard" : "/dashboard"} replace />
             : <Login />
         }
       />
 
       <Route
         path="/register"
-        element={isAuthenticated ? <Navigate to="/dashboard" /> : <Register />}
+        element={
+          isAuthenticated
+            ? <Navigate to={user?.role === "ADMIN" ? "/admin-dashboard" : "/dashboard"} replace />
+            : <Register />
+        }
       />
 
-      <Route
-        path="/dashboard"
-        element={isAuthenticated && isUser ? <UserDashboard /> : <Navigate to="/login" />}
-      />
+      {/* USER routes */}
+      <Route element={<ProtectedRoute allowedRole="USER" />}>
+        <Route path="/dashboard" element={<UserDashboard />} />
+        <Route path="/submit-feedback" element={<SubmitFeedback />} />
+        <Route path="/my-feedback" element={<MyFeedback />} />
+      </Route>
 
-      <Route
-        path="/admin-dashboard"
-        element={isAuthenticated && isAdmin ? <AdminDashboard /> : <Navigate to="/login" />}
-      />
+      {/* ADMIN routes */}
+      <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
+      </Route>
 
-      <Route
-        path="/submit-feedback"
-        element={isAuthenticated && isUser ? <SubmitFeedback /> : <Navigate to="/login" />}
-      />
-
-      <Route
-        path="/my-feedback"
-        element={isAuthenticated && isUser ? <MyFeedback /> : <Navigate to="/login" />}
-      />
-
-      <Route path="*" element={<Navigate to="/" />} />
+      {/* Default routes */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

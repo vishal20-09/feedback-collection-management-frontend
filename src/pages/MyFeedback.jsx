@@ -7,6 +7,8 @@ import {
 } from "../api/feedbackService";
 import "./MyFeedback.css";
 
+const EDIT_TIME_LIMIT = 15 * 60 * 1000;
+
 function MyFeedback() {
   const [feedbackList, setFeedbackList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,13 +25,30 @@ function MyFeedback() {
   const loadFeedback = async () => {
     try {
       setError("");
+
       const data = await getMyFeedback();
-      setFeedbackList(
-        Array.isArray(data) ? data : data.content || data.feedback || []
-      );
+
+      const list = Array.isArray(data)
+        ? data
+        : data.content || data.feedback || [];
+
+      setFeedbackList(list);
+
+      // Debug timestamp information
+      list.forEach((item) => {
+        const createdTime = new Date(item.createdAt).getTime();
+        const elapsed = Date.now() - createdTime;
+
+        console.log("Feedback ID:", item.id || item._id);
+        console.log("Created At:", item.createdAt);
+        console.log("Current Time:", new Date().toISOString());
+        console.log("Elapsed Minutes:", elapsed / 60000);
+      });
+
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to load your feedback."
+        err.response?.data?.message ||
+        "Unable to load your feedback."
       );
     } finally {
       setLoading(false);
@@ -43,15 +62,20 @@ function MyFeedback() {
   const canEdit = (createdAt) => {
     if (!createdAt) return false;
 
-    const elapsed = Date.now() - new Date(createdAt).getTime();
-    return elapsed >= 0 && elapsed <= 15 * 60 * 1000;
+    const createdTime = new Date(createdAt).getTime();
+
+    if (!Number.isFinite(createdTime)) return false;
+
+    const elapsed = Date.now() - createdTime;
+
+    return elapsed >= 0 && elapsed < EDIT_TIME_LIMIT;
   };
 
   const startEditing = (feedback) => {
     setEditingId(feedback.id || feedback._id);
     setSubject(feedback.subject || "");
     setMessage(feedback.message || "");
-    setRating(feedback.rating || 5);
+    setRating(Number(feedback.rating) || 5);
     setError("");
     setSuccess("");
   };
@@ -66,6 +90,7 @@ function MyFeedback() {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -74,21 +99,48 @@ function MyFeedback() {
       return;
     }
 
+    if (!Number.isInteger(Number(rating)) ||
+        Number(rating) < 1 ||
+        Number(rating) > 5) {
+      setError("Rating must be between 1 and 5.");
+      return;
+    }
+
     setSaving(true);
 
     try {
-      await updateFeedback(editingId, {
-        subject: subject.trim(),
-        message: message.trim(),
-        rating,
-      });
+      const updatedFeedback = await updateFeedback(
+        editingId,
+        {
+          subject: subject.trim(),
+          message: message.trim(),
+          rating: Number(rating),
+        }
+      );
+
+      setFeedbackList((previousList) =>
+        previousList.map((item) =>
+          (item.id || item._id) === editingId
+            ? updatedFeedback
+            : item
+        )
+      );
 
       setEditingId(null);
+      setSubject("");
+      setMessage("");
+      setRating(5);
+
       setSuccess("Feedback updated successfully!");
+
       await loadFeedback();
+
     } catch (err) {
+      console.error("Feedback update error:", err.response?.data || err);
+
       setError(
-        err.response?.data?.message || "Unable to update feedback."
+        err.response?.data?.message ||
+        "Unable to update feedback."
       );
     } finally {
       setSaving(false);
@@ -107,7 +159,9 @@ function MyFeedback() {
   return (
     <div className="my-feedback-page">
       <nav className="my-feedback-navbar">
-        <h2 onClick={() => navigate("/dashboard")}>FeedbackHub</h2>
+        <h2 onClick={() => navigate("/dashboard")}>
+          FeedbackHub
+        </h2>
 
         <button onClick={() => navigate("/dashboard")}>
           Back to Dashboard
@@ -116,9 +170,15 @@ function MyFeedback() {
 
       <main className="my-feedback-content">
         <div className="my-feedback-heading">
-          <span className="my-feedback-tag">YOUR CONTRIBUTIONS</span>
+          <span className="my-feedback-tag">
+            YOUR CONTRIBUTIONS
+          </span>
+
           <h1>My Feedback</h1>
-          <p>View and manage all the feedback you've submitted.</p>
+
+          <p>
+            View and manage all the feedback you've submitted.
+          </p>
         </div>
 
         <div className="feedback-summary">
@@ -126,13 +186,15 @@ function MyFeedback() {
             <span>Total Submissions</span>
             <h2>{feedbackList.length}</h2>
           </div>
+
           <div>
             <span>Average Rating</span>
             <h2>
               {feedbackList.length
                 ? (
                     feedbackList.reduce(
-                      (sum, item) => sum + Number(item.rating || 0),
+                      (sum, item) =>
+                        sum + Number(item.rating || 0),
                       0
                     ) / feedbackList.length
                   ).toFixed(1)
@@ -142,9 +204,16 @@ function MyFeedback() {
           </div>
         </div>
 
-        {error && <div className="my-feedback-alert error">{error}</div>}
+        {error && (
+          <div className="my-feedback-alert error">
+            {error}
+          </div>
+        )}
+
         {success && (
-          <div className="my-feedback-alert success">{success}</div>
+          <div className="my-feedback-alert success">
+            {success}
+          </div>
         )}
 
         {feedbackList.length === 0 ? (
@@ -152,6 +221,7 @@ function MyFeedback() {
             <div className="empty-icon">✉</div>
             <h2>No feedback yet</h2>
             <p>Your submitted feedback will appear here.</p>
+
             <button onClick={() => navigate("/submit-feedback")}>
               Submit Your First Feedback
             </button>
@@ -166,14 +236,19 @@ function MyFeedback() {
               return (
                 <article className="my-feedback-card" key={id}>
                   {isEditing ? (
-                    <form onSubmit={handleUpdate} className="edit-feedback-form">
+                    <form
+                      onSubmit={handleUpdate}
+                      className="edit-feedback-form"
+                    >
                       <h2>Edit Feedback</h2>
 
                       <div className="edit-field">
                         <label>Subject</label>
                         <input
                           value={subject}
-                          onChange={(e) => setSubject(e.target.value)}
+                          onChange={(e) =>
+                            setSubject(e.target.value)
+                          }
                           maxLength={100}
                           required
                         />
@@ -183,7 +258,9 @@ function MyFeedback() {
                         <label>Message</label>
                         <textarea
                           value={message}
-                          onChange={(e) => setMessage(e.target.value)}
+                          onChange={(e) =>
+                            setMessage(e.target.value)
+                          }
                           rows={5}
                           required
                         />
@@ -191,6 +268,7 @@ function MyFeedback() {
 
                       <div className="edit-field">
                         <label>Rating</label>
+
                         <select
                           value={rating}
                           onChange={(e) =>
@@ -209,6 +287,7 @@ function MyFeedback() {
                         <button type="submit" disabled={saving}>
                           {saving ? "Saving..." : "Save Changes"}
                         </button>
+
                         <button
                           type="button"
                           className="cancel-edit"
@@ -223,7 +302,10 @@ function MyFeedback() {
                     <>
                       <div className="my-feedback-card-top">
                         <div>
-                          <span className="feedback-label">FEEDBACK</span>
+                          <span className="feedback-label">
+                            FEEDBACK
+                          </span>
+
                           <h2>{feedback.subject}</h2>
                         </div>
 
@@ -240,14 +322,18 @@ function MyFeedback() {
                         <span>
                           Submitted:{" "}
                           {feedback.createdAt
-                            ? new Date(feedback.createdAt).toLocaleString()
+                            ? new Date(
+                                feedback.createdAt
+                              ).toLocaleString()
                             : "Date unavailable"}
                         </span>
 
                         {editable ? (
                           <button
                             className="edit-feedback-button"
-                            onClick={() => startEditing(feedback)}
+                            onClick={() =>
+                              startEditing(feedback)
+                            }
                           >
                             ✎ Edit Feedback
                           </button>
