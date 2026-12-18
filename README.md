@@ -6,6 +6,10 @@ A React-based frontend application for the Feedback Collection Management System
 
 [Feedback Collection Management – Frontend](https://github.com/vishal20-09/feedback-collection-management-frontend)
 
+## Live Frontend
+
+https://feedback-collection-management-fron.vercel.app
+
 ## Backend API
 
 **Deployed Backend:**  
@@ -41,9 +45,13 @@ http://localhost:5173
 - User and Admin role-based navigation
 - Protected frontend routes
 - User dashboard
-- Submit feedback
+- Submit feedback with ratings
 - View submitted feedback
-- Edit feedback within 15 minutes of submission
+- Edit own feedback within 15 minutes of submission
+- Delete own feedback
+- Confirmation before deleting feedback
+- Success and error notifications
+- Automatic feedback summary updates after deletion
 - Admin dashboard
 - Admin feedback management
 - API integration using Axios
@@ -59,6 +67,8 @@ http://localhost:5173
 - Submit feedback with a rating
 - View previously submitted feedback
 - Edit feedback within the permitted 15-minute window
+- Delete previously submitted feedback
+- View total submissions and average rating
 
 ### Admin Module
 
@@ -85,7 +95,16 @@ The frontend communicates with the Spring Boot backend through Axios.
 |---|---|---|
 | POST | `/api/feedback` | Submit feedback |
 | GET | `/api/feedback/my` | Retrieve personal feedback |
-| PUT | `/api/feedback/{id}` | Update feedback |
+| PUT | `/api/feedback/{id}` | Update own feedback within 15 minutes |
+| DELETE | `/api/feedback/{id}` | Delete own feedback |
+
+**Delete Feedback behavior:**
+
+- A confirmation popup appears before deletion.
+- Users can delete only their own feedback.
+- Deletion is available even after the 15-minute editing period.
+- A success message appears after successful deletion.
+- The feedback list, total submissions and average rating update automatically.
 
 ### Admin APIs
 
@@ -181,7 +200,7 @@ https://feedback-collection-management-backend.onrender.com/api
 The API base URL is configured in the Axios client file:
 
 ```text
-src/services/client.js
+src/api/client.js
 ```
 
 If the backend URL changes, update the Axios base URL accordingly.
@@ -193,29 +212,4 @@ If the backend URL changes, update the Axios base URL accordingly.
 - Credentials are included in requests where required.
 - CSRF tokens are retrieved from the backend and sent with state-changing requests.
 - Protected routes restrict access based on user roles.
-- USER and ADMIN interfaces have separate access permissions.
-
-## Testing
-
-The frontend can be tested by:
-
-1. Registering a new user.
-2. Logging in as a USER.
-3. Submitting feedback.
-4. Viewing submitted feedback.
-5. Editing feedback within 15 minutes.
-6. Logging in as an ADMIN.
-7. Accessing the Admin Dashboard.
-8. Verifying that the Admin can view all feedback.
-
-## Backend Repository
-
-https://github.com/vishal20-09/feedback-collection-management-backend
-
-## Backend Deployment
-
-https://feedback-collection-management-backend.onrender.com
-
-## Author
-
-Developed as part of a Java Full Stack Development project.
+- USER and ADMIN interfaces have separate access permissions
