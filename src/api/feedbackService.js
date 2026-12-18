@@ -1,3 +1,4 @@
+
 import api from "./client";
 
 // Submit feedback
@@ -15,6 +16,12 @@ export const getMyFeedback = async () => {
 // Update existing feedback
 export const updateFeedback = async (id, feedbackData) => {
   const response = await api.put(`/feedback/${id}`, feedbackData);
+  return response.data;
+};
+
+// Delete feedback submitted by the logged-in user
+export const deleteFeedback = async (id) => {
+  const response = await api.delete(`/feedback/${id}`);
   return response.data;
 };
 

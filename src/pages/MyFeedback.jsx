@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   getMyFeedback,
   updateFeedback,
+  deleteFeedback,
 } from "../api/feedbackService";
 import "./MyFeedback.css";
 
@@ -19,6 +20,7 @@ function MyFeedback() {
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(5);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [success, setSuccess] = useState("");
 
   const navigate = useNavigate();
@@ -34,17 +36,6 @@ function MyFeedback() {
         : data.content || data.feedback || [];
 
       setFeedbackList(list);
-
-      // Debug timestamp information
-      list.forEach((item) => {
-        const createdTime = new Date(item.createdAt).getTime();
-        const elapsed = Date.now() - createdTime;
-
-        console.log("Feedback ID:", item.id || item._id);
-        console.log("Created At:", item.createdAt);
-        console.log("Current Time:", new Date().toISOString());
-        console.log("Elapsed Minutes:", elapsed / 60000);
-      });
 
     } catch (err) {
       setError(
@@ -93,6 +84,7 @@ function MyFeedback() {
     setError("");
   };
 
+  // Update feedback
   const handleUpdate = async (e) => {
     e.preventDefault();
 
@@ -154,6 +146,48 @@ function MyFeedback() {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  // Delete feedback
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this feedback? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+    setDeletingId(id);
+
+    try {
+      await deleteFeedback(id);
+
+      setFeedbackList((previousList) =>
+        previousList.filter(
+          (item) => (item.id || item._id) !== id
+        )
+      );
+
+      if (editingId === id) {
+        cancelEditing();
+      }
+
+      setSuccess("Feedback deleted successfully!");
+
+    } catch (err) {
+      console.error(
+        "Feedback deletion error:",
+        err.response?.data || err
+      );
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to delete feedback."
+      );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -244,6 +278,7 @@ function MyFeedback() {
               const id = feedback.id || feedback._id;
               const isEditing = editingId === id;
               const editable = canEdit(feedback.createdAt);
+              const isDeleting = deletingId === id;
 
               return (
                 <article
@@ -352,20 +387,34 @@ function MyFeedback() {
                             : "Date unavailable"}
                         </span>
 
-                        {editable ? (
+                        <div className="feedback-action-buttons">
+                          {editable ? (
+                            <button
+                              className="edit-feedback-button"
+                              onClick={() =>
+                                startEditing(feedback)
+                              }
+                              disabled={isDeleting}
+                            >
+                              ✎ Edit Feedback
+                            </button>
+                          ) : (
+                            <span className="expired-label">
+                              Editing period expired
+                            </span>
+                          )}
+
                           <button
-                            className="edit-feedback-button"
-                            onClick={() =>
-                              startEditing(feedback)
-                            }
+                            type="button"
+                            className="delete-feedback-button"
+                            onClick={() => handleDelete(id)}
+                            disabled={isDeleting || deletingId !== null}
                           >
-                            ✎ Edit Feedback
+                            {isDeleting
+                              ? "Deleting..."
+                              : "🗑 Delete"}
                           </button>
-                        ) : (
-                          <span className="expired-label">
-                            Editing period expired
-                          </span>
-                        )}
+                        </div>
                       </div>
                     </>
                   )}

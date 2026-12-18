@@ -318,3 +318,29 @@
     padding: 0 18px;
   }
 }
+
+.feedback-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.delete-feedback-button {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.delete-feedback-button:hover {
+  background: #b91c1c;
+}
+
+.delete-feedback-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
